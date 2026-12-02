@@ -1,0 +1,9 @@
+{
+  "name": "scm-tech-euromigrate",
+  "version": "1.0.0",
+  "description": "PWA iPhone & Dashboard Vercel - Monitor de Vagas Europa (Telecom / Vendas Regionais) - SCM Tech",
+  "type": "module",
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}
