@@ -19,8 +19,7 @@ const EXCLUIR_TI_PURO = [
   'devops', 'sre', 'frontend', 'front-end', 'backend', 'back-end', 'fullstack', 'full-stack',
   'java ', 'python', 'react', 'angular', 'node.js', '.net', 'c#', 'golang', 'rust',
   'qa ', 'quality assurance', 'tester', 'data scientist', 'data engineer', 'machine learning',
-  'kubernetes', 'terraform', 'cybersecurity', 'ui/ux', 'product designer', 'sap ',
-  'imobiliário', 'imobiliario', 'imobiliária', 'imobiliaria', 'remax', 're/max', 'century 21', 'iad '
+  'kubernetes', 'terraform', 'cybersecurity', 'ui/ux', 'product designer', 'sap '
 ];
 
 function decodeHtml(str = '') {
@@ -203,51 +202,15 @@ async function fetchLandingJobsFiltered() {
   }
 }
 
-async function fetchJooble(keywords, countryHost, pais) {
-  const key = process.env.JOOBLE_API_KEY;
-  if (!key) return [];
-  try {
-    const res = await fetch(`https://${countryHost}/api/${key}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keywords, page: 1 })
-    });
-    const json = await res.json();
-    return (json.jobs || []).slice(0, 20).map((j, idx) => ({
-      id: `jb_${pais}_${j.id || idx}`,
-      titulo: decodeHtml(j.title || ''),
-      empresa: decodeHtml(j.company || `Empresa (${pais})`),
-      pais,
-      localizacao: decodeHtml(j.location || pais),
-      fonte: `Jooble (${pais === 'Portugal' ? 'PT' : 'ES'})`,
-      idioma: pais === 'Portugal' ? 'PT' : 'ES',
-      url: j.link,
-      salario: j.salary || '',
-      aceita_visto_ou_remoto: true,
-      motivo_visto: pais === 'Portugal' ? 'Portugal (Visto D3)' : 'Espanha (Visto PAC)',
-      descricao: `${j.title || ''} ${j.snippet || ''}`,
-      tags: keywords,
-      data_publicacao: j.updated || new Date().toISOString()
-    }));
-  } catch {
-    return [];
-  }
-}
-
 export async function coletarVagas() {
   const listas = await Promise.all([
-    fetchNetEmpregos('gestor comercial'),
-    fetchNetEmpregos('telecomunicacoes'),
-    fetchNetEmpregos('diretor comercial'),
-    fetchNetEmpregos('gestor operacoes'),
-    fetchNetEmpregos('chefe vendas'),
     fetchLinkedIn('Gestor Comercial Telecom', 'Portugal', 'Portugal', 'PT'),
     fetchLinkedIn('Gestor de Vendas Regional', 'Portugal', 'Portugal', 'PT'),
     fetchLinkedIn('Gestor de Operações Serviços', 'Portugal', 'Portugal', 'PT'),
     fetchLinkedIn('Gerente Ventas Telecomunicaciones', 'Spain', 'Espanha', 'ES'),
     fetchLinkedIn('Jefe de Ventas Telecom', 'Spain', 'Espanha', 'ES'),
-    fetchJooble('gestor comercial telecom', 'pt.jooble.org', 'Portugal'),
-    fetchJooble('gerente ventas telecom', 'es.jooble.org', 'Espanha'),
+    fetchNetEmpregos('gestor comercial telecom'),
+    fetchNetEmpregos('gestor vendas regional'),
     fetchLandingJobsFiltered()
   ]);
 
@@ -255,7 +218,7 @@ export async function coletarVagas() {
   for (const lista of listas) {
     for (const raw of lista) {
       const score = calcularScore(raw);
-      if (score < 25) continue; // descarta vagas fora do ramo
+      if (score < 35) continue; // descarta vagas fora do ramo
       const { descricao, tags, ...limpa } = raw;
       if (!mapa.has(limpa.id) || mapa.get(limpa.id).score < score) {
         mapa.set(limpa.id, { ...limpa, score });
