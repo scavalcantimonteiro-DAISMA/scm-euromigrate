@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SCM Tech • EuroMigrate</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EuroMigrate" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <style>
+    :root, body.theme-scm {
+      --bg: #e8eef6;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #123670;
+      --accent: #38bdf8;
+      --green: #059669;
+      --header-bg: linear-gradient(135deg, #0f2954 0%, #123670 100%);
+      --header-text: #ffffff;
+      --nav-bg: #123670;
+      --nav-text: #cbd5e1;
+      --nav-active: #38bdf8;
+      --shadow: 0 3px 12px rgba(18, 54, 112, 0.08);
+      --badge-score-bg: #d1fae5;
+      --badge-score-fg: #065f46;
+      --badge-visa-bg: #dbeafe;
+      --badge-visa-fg: #1e40af;
+      --badge-src-bg: #e2e8f0;
+      --badge-src-fg: #334155;
+    }
+    body.theme-carbon {
+      --bg: #111315;
+      --surface: #1b1f24;
+      --surface2: #14171b;
+      --border: #2a3038;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #d97706;
+      --accent: #f59e0b;
+      --green: #22c55e;
+      --header-bg: #16191d;
+      --header-text: #f3f4f6;
+      --nav-bg: #16191d;
+      --nav-text: #9ca3af;
+      --nav-active: #f59e0b;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --badge-score-bg: rgba(34, 197, 94, 0.16);
+      --badge-score-fg: #4ade80;
+      --badge-visa-bg: rgba(245, 158, 11, 0.16);
+      --badge-visa-fg: #fbbf24;
+      --badge-src-bg: rgba(156, 163, 175, 0.14);
+      --badge-src-fg: #d1d5db;
+    }
+    body.theme-atlantic {
+      --bg: #e4eef0;
+      --surface: #ffffff;
+      --surface2: #eef5f6;
+      --border: #bfd4d8;
+      --text: #132a33;
+      --muted: #4b6873;
+      --primary: #0f766e;
+      --accent: #fb923c;
+      --green: #0d9488;
+      --header-bg: linear-gradient(135deg, #082f3a 0%, #0f4c5c 100%);
+      --header-text: #ffffff;
+      --nav-bg: #0b3b49;
+      --nav-text: #cbd5e1;
+      --nav-active: #fb923c;
+      --shadow: 0 3px 12px rgba(11, 59, 73, 0.09);
+      --badge-score-bg: #ccfbf1;
+      --badge-score-fg: #115e59;
+      --badge-visa-bg: #ffedd5;
+      --badge-visa-fg: #9a3412;
+      --badge-src-bg: #e2e8f0;
+      --badge-src-fg: #334155;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      transition: background 0.2s, color 0.2s;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--header-bg);
+      color: var(--header-text);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); }
+    .brand-title { font-size: 16px; font-weight: 700; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--accent); font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .theme-pills {
+      display: flex;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .theme-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .refresh-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 14px 16px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .theme-pills { display: none; } }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi:nth-child(2) { border-top-color: #059669; }
+    .kpi:nth-child(3) { border-top-color: #ea580c; }
+    .kpi:nth-child(4) { border-top-color: #6366f1; }
+    .kpi-v { font-size: 22px; font-weight: 700; }
+    .kpi-l { font-size: 11px; color: var(--muted); }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 130px 150px 130px;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .filters { grid-template-columns: 1fr 1fr; } .filters input { grid-column: 1 / -1; } }
+    .filters input, .filters select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      width: 100%;
+    }
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .job-card.top { border-left: 4px solid var(--green); }
+    .job-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+    .job-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+    .b-score { background: var(--badge-score-bg); color: var(--badge-score-fg); }
+    .b-visa { background: var(--badge-visa-bg); color: var(--badge-visa-fg); }
+    .b-src { background: var(--badge-src-bg); color: var(--badge-src-fg); }
+    .job-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn-apply {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sel-st {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .chk-item:last-child { border-bottom: none; }
+    .chk-item input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--green); }
+    .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-full {
+      width: 100%;
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--nav-text);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--nav-active); }
+    .nav-ico { font-size: 18px; }
+  </style>
+</head>
+<body class="theme-scm">
+  <header>
+    <div class="brand">
+      <img src="/icon-192.png" alt="SCM Tech" />
+      <div>
+        <div class="brand-title">SCM Tech • EuroMigrate</div>
+        <div class="brand-sub" id="sync-status">Telecom &amp; Vendas Regionais • PT &amp; ES</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="theme-pills" title="Trocar paleta">
+        <button class="theme-pill active" data-theme="scm" onclick="setTheme('scm')">1. SCM Navy</button>
+        <button class="theme-pill" data-theme="carbon" onclick="setTheme('carbon')">2. Carbon</button>
+        <button class="theme-pill" data-theme="atlantic" onclick="setTheme('atlantic')">3. Atlantic</button>
+      </div>
+      <button class="refresh-btn" onclick="carregarVagas(true)">↻ Atualizar</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: VAGAS -->
+    <section id="tab-vagas" class="tab-pane active">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-v" id="k-total">-</div><div class="kpi-l">Vagas Ao Vivo</div></div>
+        <div class="kpi"><div class="kpi-v" id="k-pt">-</div><div class="kpi-l">Portugal (D3)</div></div>
+        <div class="kpi"><div class="kpi-v" id="k-es">-</div><div class="kpi-l">Espanha (PAC)</div></div>
+        <div class="kpi"><div class="kpi-v" id="k-app">0</div><div class="kpi-l">Aplicadas</div></div>
+      </div>
+
+      <div class="filters">
+        <input id="f-q" type="text" placeholder="Buscar cargo, empresa, cidade..." />
+        <select id="f-pais">
+          <option value="">Todos Países</option>
+          <option value="Portugal">Portugal</option>
+          <option value="Espanha">Espanha</option>
+          <option value="Europa/Remoto">Europa/Remoto</option>
+        </select>
+        <select id="f-visto">
+          <option value="">Visto (Todos)</option>
+          <option value="sim">Com sinal Visto/Remoto</option>
+        </select>
+        <select id="f-score">
+          <option value="0">Score: Todos</option>
+          <option value="40" selected>Score &gt;= 40</option>
+          <option value="65">Score &gt;= 65</option>
+        </select>
+      </div>
+
+      <div id="jobs-list"><div class="card">Carregando vagas ao vivo...</div></div>
+    </section>
+
+    <!-- TAB 2: PLANO 1 ANO -->
+    <section id="tab-plano" class="tab-pane">
+      <div class="card">
+        <h2>Meta 12 Meses: Migração Família (4 Pessoas)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">Progresso salvo automaticamente neste aparelho.</p>
+        <div id="plano-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DOCUMENTACAO -->
+    <section id="tab-docs" class="tab-pane">
+      <div class="card">
+        <h2>Documentação Necessária (Brasil → Europa)</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">Portugal não exige tradução (apenas Apostila de Haia). Espanha exige Apostila + Tradução Juramentada.</p>
+        <div id="docs-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ALERTAS & OPERADORAS -->
+    <section id="tab-alertas" class="tab-pane">
+      <div class="card">
+        <h2>Notificações Constantes no iPhone</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">
+          1. No Safari do iPhone, toque em <strong>Compartilhar (□↑)</strong> → <strong>Adicionar à Tela de Início</strong> para instalar o app com a logo da SCM Tech.<br>
+          2. Depois de abrir o app instalado, ative as notificações abaixo:
+        </p>
+        <button class="btn-full" onclick="ativarPush()">🔔 Ativar Notificações Push neste iPhone</button>
+        <div id="push-status" style="font-size:12px;color:var(--cyan);margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Portais &amp; Operadoras Telecom (Links Diretos)</h2>
+        <div class="chips">
+          <a class="chip" target="_blank" href="https://www.linkedin.com/jobs/search/?keywords=Gestor%20Comercial%20OR%20Sales%20Manager%20Telecom&location=Portugal">LinkedIn Portugal (Vendas)</a>
+          <a class="chip" target="_blank" href="https://www.linkedin.com/jobs/search/?keywords=Service%20Delivery%20OR%20Operations%20Manager&location=Portugal">LinkedIn Portugal (Serviços)</a>
+          <a class="chip" target="_blank" href="https://www.linkedin.com/jobs/search/?keywords=Sales%20Manager%20OR%20Gerente%20Ventas%20Telecom&location=Spain">LinkedIn Espanha</a>
+          <a class="chip" target="_blank" href="https://www.net-empregos.com/pesquisa-empregos.asp?chaves=gestor+comercial+telecom">Net-Empregos PT</a>
+          <a class="chip" target="_blank" href="https://www.infojobs.net/jobsearch/search-results/list.xhtml?keyword=gerente%20ventas%20telecom">InfoJobs ES</a>
+          <a class="chip" target="_blank" href="https://www.digi.pt/carreira">Digi Portugal</a>
+          <a class="chip" target="_blank" href="https://careers.vodafone.com/search/?searchby=location&q=Portugal">Vodafone PT</a>
+          <a class="chip" target="_blank" href="https://recrutamento.nos.pt/">NOS PT</a>
+          <a class="chip" target="_blank" href="https://carreiras.altice.pt/">MEO / Altice PT</a>
+          <a class="chip" target="_blank" href="https://www.telefonica.com/en/careers/">Telefónica ES</a>
+          <a class="chip" target="_blank" href="https://www.digimobil.es/trabaja-con-nosotros">Digi Spain</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('vagas', this)"><span class="nav-ico">💼</span>Vagas</button>
+    <button class="nav-btn" onclick="switchTab('plano', this)"><span class="nav-ico">🗓️</span>Plano 1 Ano</button>
+    <button class="nav-btn" onclick="switchTab('docs', this)"><span class="nav-ico">📄</span>Documentos</button>
+    <button class="nav-btn" onclick="switchTab('alertas', this)"><span class="nav-ico">🔔</span>Alertas</button>
+  </nav>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    let VAGAS = [];
+    const ST_KEY = 'scm_vagas_st_v1';
+    const CHK_KEY = 'scm_checks_v1';
+    const THEME_KEY = 'scm_theme_v2';
+
+    function setTheme(name) {
+      document.body.className = 'theme-' + name;
+      localStorage.setItem(THEME_KEY, name);
+      document.querySelectorAll('.theme-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === name);
+      });
+    }
+    setTheme(localStorage.getItem(THEME_KEY) || 'scm');
+
+    function getMap(k) { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } }
+    function setMap(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    let ultimaAtualizacaoMs = 0;
+
+    async function carregarVagas(forcar = false) {
+      const el = document.getElementById('jobs-list');
+      const syncEl = document.getElementById('sync-status');
+      if (VAGAS.length === 0) {
+        el.innerHTML = '<div class="card">Buscando vagas em Portugal, Espanha e Remoto...</div>';
+      }
+      syncEl.textContent = 'Sincronizando vagas...';
+      try {
+        const url = forcar ? `/api/jobs?t=${Date.now()}` : '/api/jobs';
+        const res = await fetch(url, { cache: forcar ? 'no-store' : 'default' });
+        const json = await res.json();
+        VAGAS = json.vagas || [];
+        ultimaAtualizacaoMs = Date.now();
+        const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        syncEl.textContent = `Atualizado às ${hora} • ${VAGAS.length} vagas`;
+        renderVagas();
+      } catch (e) {
+        syncEl.textContent = 'Offline / Erro na sincronização';
+        if (VAGAS.length === 0) {
+          el.innerHTML = '<div class="card">Erro ao carregar vagas. Tente novamente.</div>';
+        }
+      }
+    }
+
+    // Atualiza automaticamente ao reabrir o app no iPhone (se passou + de 10 min)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - ultimaAtualizacaoMs > 10 * 60 * 1000) {
+        carregarVagas(true);
+      }
+    });
+    // Atualiza a cada 15 min se o painel estiver aberto
+    setInterval(() => carregarVagas(true), 15 * 60 * 1000);
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderVagas() {
+      const q = document.getElementById('f-q').value.toLowerCase().trim();
+      const pais = document.getElementById('f-pais').value;
+      const visto = document.getElementById('f-visto').value;
+      const minScore = Number(document.getElementById('f-score').value || 0);
+      const sts = getMap(ST_KEY);
+
+      document.getElementById('k-total').textContent = VAGAS.length;
+      document.getElementById('k-pt').textContent = VAGAS.filter(v => v.pais === 'Portugal').length;
+      document.getElementById('k-es').textContent = VAGAS.filter(v => v.pais === 'Espanha').length;
+      document.getElementById('k-app').textContent = Object.values(sts).filter(x => x === 'Aplicada' || x === 'Entrevista').length;
+
+      const list = VAGAS.filter(v => {
+        if (v.score < minScore) return false;
+        if (pais && v.pais !== pais) return false;
+        if (visto === 'sim' && !v.aceita_visto_ou_remoto) return false;
+        if (q && !(`${v.titulo} ${v.empresa} ${v.localizacao} ${v.motivo_visto}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const el = document.getElementById('jobs-list');
+      if (list.length === 0) {
+        el.innerHTML = '<div class="card">Nenhuma vaga encontrada com esses filtros.</div>';
+        return;
+      }
+
+      el.innerHTML = list.slice(0, 100).map(v => {
+        const st = sts[v.id] || 'Nova';
+        return `
+          <div class="job-card ${v.score >= 65 ? 'top' : ''}">
+            <div class="job-title">${esc(v.titulo)}</div>
+            <div class="job-meta"><strong>${esc(v.empresa)}</strong> • ${esc(v.localizacao)} (${esc(v.pais)}) ${v.salario ? '• ' + esc(v.salario) : ''}</div>
+            <div class="badges">
+              <span class="badge b-score">Score ${v.score}</span>
+              <span class="badge b-visa">${esc(v.motivo_visto)}</span>
+              <span class="badge b-src">${esc(v.fonte)}</span>
+            </div>
+            <div class="job-actions">
+              <select class="sel-st" onchange="mudarStatus('${esc(v.id)}', this.value)">
+                <option value="Nova" ${st==='Nova'?'selected':''}>Nova</option>
+                <option value="Salva" ${st==='Salva'?'selected':''}>Salva</option>
+                <option value="Aplicada" ${st==='Aplicada'?'selected':''}>Aplicada</option>
+                <option value="Entrevista" ${st==='Entrevista'?'selected':''}>Entrevista</option>
+                <option value="Descartada" ${st==='Descartada'?'selected':''}>Descartada</option>
+              </select>
+              <a class="btn-apply" href="${esc(v.url)}" target="_blank" rel="noopener">Inscrever-se ↗</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function mudarStatus(id, val) {
+      const s = getMap(ST_KEY);
+      s[id] = val;
+      setMap(ST_KEY, s);
+      renderVagas();
+    }
+
+    const PLANO_ITENS = [
+      'M1-3: CV padrão europeu (PT-PT e Inglês) com KPIs de Gestão Regional SKY',
+      'M1-3: LinkedIn otimizado para Portugal/Espanha + Open to Work',
+      'M1-3: Conferir passaportes dos 4 e localizar diploma Gestão de Pessoas',
+      'M4-6: Aplicar 5-10 vagas/semana com foco em D3 (PT) e PAC (ES)',
+      'M4-6: Networking direto com diretores/RH da Digi, NOS, MEO, Vodafone, Telefónica',
+      'M4-6: Estruturar reserva financeira (passagens + 4-6 meses + caução aluguel)',
+      'M7-9: Entrevistas alinhando patrocínio de visto D3 ou PAC',
+      'M7-9: Assinar promessa de contrato e apostilar certidões + antecedentes PF',
+      'M10-12: Protocolar visto (Titular + Reagrupamento Esposa e 2 Filhos)',
+      'M10-12: Embarque, moradia inicial, NIF/NISS/AIMA (ou NIE) e matrícula escolar'
+    ];
+
+    const DOCS_ITENS = [
+      'Passaportes válidos (Titular, Esposa, Filho 1, Filho 2)',
+      'Diploma + Histórico Escolar (Gestão de Pessoas) + Apostila de Haia',
+      'Carteira de Trabalho Digital + CNIS + Cartas de Referência (20 anos Telecom)',
+      'Certidão de Casamento Inteiro Teor (< 6 meses) + Apostila de Haia',
+      'Certidões de Nascimento Inteiro Teor dos 4 + Apostila de Haia',
+      'Antecedentes Criminais PF (Titular e Esposa) + Apostila de Haia (validade 90 dias)',
+      'Histórico Escolar + Carteira de Vacinação dos 2 filhos (Apostilado)',
+      'Promessa de Contrato de Trabalho (D3 PT ou PAC ES)',
+      'Comprovantes Financeiros + Seguro Saúde/Viagem (cobertura €30k para os 4)'
+    ];
+
+    function renderChecklist(containerId, items, prefix) {
+      const chk = getMap(CHK_KEY);
+      document.getElementById(containerId).innerHTML = items.map((txt, i) => {
+        const key = `${prefix}_${i}`;
+        const done = Boolean(chk[key]);
+        return `
+          <label class="chk-item ${done ? 'done' : ''}">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleChk('${key}', this)" />
+            <span>${txt}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleChk(key, el) {
+      const chk = getMap(CHK_KEY);
+      chk[key] = el.checked;
+      setMap(CHK_KEY, chk);
+      el.closest('.chk-item').classList.toggle('done', el.checked);
+    }
+
+    async function ativarPush() {
+      const st = document.getElementById('push-status');
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        st.textContent = 'No iPhone, instale primeiro na Tela de Início (Compartilhar -> Adicionar à Tela de Início) usando Safari iOS 16.4+.';
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        st.textContent = 'Permissão negada. Ative nas configurações de Notificações do iPhone.';
+        return;
+      }
+      try {
+        const cfg = await (await fetch('/api/subscribe')).json();
+        if (!cfg.vapidPublicKey) {
+          st.textContent = 'Notificação local ativada! Para push automático 24/7 na Vercel, configure NTFY_TOPIC ou VAPID_PUBLIC_KEY nas variáveis da Vercel.';
+          return;
+        }
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey)
+        });
+        await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sub)
+        });
+        st.textContent = 'iPhone inscrito com sucesso para receber notificações Push automáticas!';
+      } catch (e) {
+        st.textContent = 'Erro ao inscrever Push: ' + e.message;
+      }
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+    }
+
+    ['f-q', 'f-pais', 'f-visto', 'f-score'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderVagas);
+      document.getElementById(id).addEventListener('change', renderVagas);
+    });
+
+    renderChecklist('plano-list', PLANO_ITENS, 'pl');
+    renderChecklist('docs-list', DOCS_ITENS, 'dc');
+    carregarVagas();
+  </script>
+</body>
+</html>
